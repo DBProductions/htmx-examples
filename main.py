@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
 app = FastAPI(debug=True)
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", StaticFiles(directory="templates/static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
 # Constants
@@ -215,8 +215,6 @@ async def get_table_data(
 
     await backend.update(session_id, session_data)
 
-    print("Session Page:", session_data.page, "Page:", page)
-
     filtered = get_user_list(user_list, search, sort_by, sort_dir, session_data.page, per_page)
     all_pages = math.ceil(len(user_list) / per_page)
 
@@ -225,22 +223,12 @@ async def get_table_data(
     if right_bound > all_pages:
         right_bound = all_pages
 
-    """left_limit = session_data.page - 3
-    right_limit = session_data.page + 3
-    if page - 3 < 0:
-        left_limit = 0
-    if page + 3 >= all_pages:
-        right_limit = all_pages"""
-
     pages = []
     if left_bound > 1:
         pages.append(None)
-    # Add pages around current
-    highest_page = session_data.page
     for p in range(left_bound, right_bound + 1):
         if p >= 1 and p <= all_pages:
             pages.append(p)
-            highest_page = p
     # Add right ellipsis if needed
     if right_bound < all_pages:
         pages.append(None)
@@ -269,7 +257,6 @@ async def get_table_data_add(request: Request):
 @app.put("/activate", response_class=HTMLResponse)
 async def activate_user(request: Request, response: Response):
     json_data = await request.json()
-    print(json_data)
     if "ids" in json_data:
         for user in user_list:
             if user["id"] in json_data["ids"]:
@@ -281,7 +268,6 @@ async def activate_user(request: Request, response: Response):
 @app.put("/deactivate", response_class=HTMLResponse)
 async def deactivate_user(request: Request, response: Response):
     json_data = await request.json()
-    print(json_data)
     if "ids" in json_data:
         for user in user_list:
             if user["id"] in json_data["ids"]:
@@ -324,7 +310,6 @@ async def get_user(request: Request, id: str):
 @app.put("/table-data/{id}", response_class=HTMLResponse)
 async def put_user(request: Request, response: Response, id: str):
     json_data = await request.json()
-    print(json_data)
     for user in user_list:
         if user["id"] == id:
             user["name"] = json_data["name"]
