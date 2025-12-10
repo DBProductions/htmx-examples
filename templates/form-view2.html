@@ -1,0 +1,192 @@
+<div id="accountForm" class="form-container">
+    <h1>Create Your Account</h1>
+    <div class="progress-container">
+        <div class="progress-bar">
+            <div class="progress-line"></div>
+            <div class="progress-line-fill" id="progressFill"></div>
+            <div class="progress-step active" id="step1">1</div>
+            <div class="progress-step" id="step2">2</div>
+        </div>
+    </div>
+    <!-- Step 1 -->
+    <form id="step1Form" class="step active" novalidate _="on submit halt">
+        <fieldset>
+            <label for="emailField" class="required">
+                Email Address
+                <input type="email" id="emailField" name="email" required autocomplete="on" />
+            </label>
+            <label for="passwordField" class="required">
+                Password
+                <input
+                    type="password"
+                    id="passwordField"
+                    name="password"
+                    required
+                    autocomplete="on"
+                    minlength="8"
+                    pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}"
+                    _="
+                      on input
+                        if my.value and (my.value.length < 8)
+                          call my.setCustomValidity('Password must be at least 8 characters long.')
+                        else if my.value and not (new RegExp('(?=.*[a-z])(?=.*[A-Z])(?=.*\\\\d)')).test(my.value)
+                          call my.setCustomValidity('Password must contain uppercase, lowercase, and number.')
+                        else
+                          call my.setCustomValidity('')
+                        end
+                    "
+                />
+            </label>
+        </fieldset>
+        <div class="grid">
+            <button type="button" id="nextBtn" class="secondary"
+                _="on click
+                    if not #step1Form:matches(':valid') then
+                      call #step1Form.reportValidity()
+                    else
+                      call showStep(2)
+                ">
+                Continue
+            </button>
+        </div>
+    </form>
+    <!-- Step 2 -->
+    <form id="step2Form" class="step" novalidate
+        _="
+          on submit halt
+            if not me:matches(':valid') then
+              call me.reportValidity()
+            else
+              call submitStep2()
+        ">
+        <fieldset>
+            <div class="grid">
+                <label for="firstNameField" class="required">
+                    First Name
+                    <input type="text" id="firstNameField" name="firstName" required autocomplete="on"
+                        _="
+                          on input
+                            if my.value and (my.value.length < 2)
+                              call my.setCustomValidity('Name must be at least 2 characters long')
+                            else if my.value and not /^[a-zA-Z]+$/.test(my.value)
+                              call my.setCustomValidity('Name can only contain letters')
+                            else
+                              call my.setCustomValidity('')
+                            end
+                        "
+                    />
+                </label>
+                <label for="lastNameField" class="required">
+                    Last Name
+                    <input type="text" id="lastNameField" name="lastName" required autocomplete="on"
+                        _="
+                          on input
+                            if my.value and (my.value.length < 2)
+                              call my.setCustomValidity('Name must be at least 2 characters long')
+                            else if my.value and not /^[a-zA-Z]+$/.test(my.value)
+                              call my.setCustomValidity('Name can only contain letters')
+                            else
+                              call my.setCustomValidity('')
+                            end
+                        "
+                    />
+                </label>
+            </div>
+            <label for="phoneField" class="required">
+                Mobile Phone Number
+                <input type="tel" id="phoneField" name="phone" required autocomplete="on"
+                    _="
+                      on input
+                        call my.setCustomValidity('')
+                        if my.value then
+                          set digits to my.value.replace(/\D/g, '')
+                          if digits.length < 10 or digits.length > 15 then
+                            call my.setCustomValidity('Please enter a valid phone number (10-15 digits)')
+                    "
+                />
+            </label>
+        </fieldset>
+        <div class="grid">
+            <button type="button" id="prevBtn" class="secondary"
+                _="on click call showStep(1)">
+                Back
+            </button>
+            <button type="submit" id="submitBtn">Register</button>
+        </div>
+    </form>
+    <!-- Success Message -->
+    <div id="successMessage" class="step" style="display: none"></div>
+</div>
+
+<!-- _hyperscript Functions (embedded in script tag or inline) -->
+<script type="text/hyperscript">
+  def showStep(stepNumber)
+    for step in .step
+      remove .active from step
+    end
+    if stepNumber is 1
+      add .active to #step1Form
+      add .active to #step1
+      remove .completed from #step1
+      remove .active .completed from #step2
+      set #progressFill.style.width to "0%"
+      remove .completed from #progressFill
+    else if stepNumber is 2
+      add .active to #step2Form
+      add .completed to #step1
+      remove .active from #step1
+      add .active to #step2
+      set #progressFill.style.width to "100%"
+    else if stepNumber is 3
+      add .active to #successMessage
+      add .completed to #step1
+      remove .active from #step1
+      add .completed to #step2
+      remove .active from #step2
+      add .completed to #progressFill
+      set #progressFill.style.width to "100%"
+      set #successMessage.style.display to "block"
+    end
+  end
+
+  def submitStep2()
+    set btn to #submitBtn
+    set originalText to btn.textContent
+    set btn.disabled to true
+    set btn.textContent to "Creating Account..."
+    add .loading to btn
+
+    -- Collect data
+    set formData to {
+      email: #emailField.value,
+      password: #passwordField.value,
+      firstName: #firstNameField.value,
+      lastName: #lastNameField.value,
+      phone: #phoneField.value
+    }
+
+    fetch /api/register
+      with {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(formData)
+      }
+    then (resp)
+      -- Success: show message
+      set #successMessage.innerHTML to await resp.text()
+      call showStep(3)
+    catch (err)
+      log 'Registration failed:' err
+      alert 'Registration failed. Please try again.'
+    finally
+      set btn.disabled to false
+      set btn.textContent to originalText
+      remove .loading from btn
+    end
+  end
+
+  -- Initialize
+  init
+    call showStep(1)
+  end
+</script>

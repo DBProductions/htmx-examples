@@ -1,0 +1,234 @@
+h1 {
+    font-size: 20px;
+}
+
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1;
+    border-radius: 0.25rem;
+}
+
+.btn-sm-warn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1;
+    border-radius: 0.25rem;
+    background-color:red;
+    border-color: red;
+}
+
+.btn-sm-warn:hover {
+    background-color: red;
+    border-color: red;
+}
+
+td.emptyState {
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    /*padding: 13px;*/
+}
+
+.user-events {
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 7px;
+    text-align: left;
+}
+
+.card {
+    width: 80%;
+    max-width: 480px;
+    padding: 3px;
+}
+
+.card figure {
+    width: 80px;
+    background-color: #fff !important;
+}
+
+.card article {
+    background-color: #fff !important;
+    text-align: center;
+}
+
+.card article div:nth-child(2) {
+    font-size: 12px;
+}
+
+.modal {
+    position: fixed;
+    top: 0px;
+    bottom: 0px;
+    left: 0px;
+    right: 0px;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    animation-name: fadeIn;
+    animation-duration: 150ms;
+    animation-timing-function: ease;
+}
+
+.modal > .modal-underlay {
+    position: absolute;
+    z-index: -1;
+    top: 0px;
+    bottom: 0px;
+    left: 0px;
+    right: 0px;
+}
+
+.modal > .modal-content {
+    margin-top: 1vh;
+    width: 80%;
+    max-width: 600px;
+
+    border: solid 1px #999;
+    border-radius: 8px;
+    box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.3);
+    background-color: white;
+    padding: 20px;
+
+    animation-name: zoomIn;
+    animation-duration: 150ms;
+    animation-timing-function: ease;
+}
+
+.modal.closing {
+    animation-name: fadeOut;
+    animation-duration: 150ms;
+    animation-timing-function: ease;
+}
+
+.modal.closing > .modal-content {
+    animation-name: zoomOut;
+    animation-duration: 150ms;
+    animation-timing-function: ease;
+}
+
+@keyframes fadeIn {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    0% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes zoomIn {
+    0% {
+        transform: scale(0.9);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes zoomOut {
+    0% {
+        transform: scale(1);
+    }
+    100% {
+        transform: scale(0.9);
+    }
+}
+
+/* table */
+th {
+    cursor: pointer;
+}
+.sortable {
+    cursor: pointer;
+    color: #2563eb;
+}
+.sorted-asc::after {
+    content: " ▲";
+}
+.sorted-desc::after {
+    content: " ▼";
+}
+
+/* form */
+.form-container {
+    width: 40%;
+    margin-left: auto;
+    margin-right: auto;
+}
+.step {
+    display: none;
+}
+.step.active {
+    display: block;
+}
+.progress-container {
+    margin: 1rem 0;
+}
+.progress-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 400px;
+}
+.progress-step {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    position: relative;
+    z-index: 1;
+}
+.progress-step.active {
+    background-color: #007bff;
+    color: white;
+}
+.progress-step.completed {
+    /*background-color: #28a745;*/
+    color: white;
+}
+.progress-line {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    right: 15px;
+    height: 4px;
+    background-color: #e9ecef;
+    transform: translateY(-50%);
+    z-index: 0;
+}
+.progress-line-fill {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    height: 4px;
+    /*background-color: #007bff;*/
+    transform: translateY(-50%);
+    z-index: 0;
+    width: 0%;
+    transition: width 0.3s ease;
+}
+.progress-line-fill.completed {
+    /*background-color: #28a745;*/
+    width: 100% !important;
+}

@@ -1,0 +1,70 @@
+<form id="modalForm">
+    <div
+        id="modal"
+        class="modal"
+        _="on closeModal add .closing then wait for animationend then remove me"
+    >
+        <div class="modal-underlay" _="on click trigger closeModal"></div>
+        <div class="modal-content">
+            <h1>Add data</h1>
+            <h2>Add valid data to the database.</h2>
+            <div>
+                <input
+                    name="name"
+                    value=""
+                    placeholder="Name"
+                    aria-label="Name"
+                    required
+                    autocomplete="on"
+                    minlength="2"
+                />
+            </div>
+            <div>
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Email"
+                    aria-label="Email"
+                    autocomplete="email"
+                    required
+                />
+            </div>
+            <div>
+                <button
+                    class="secondary btn-sm"
+                    _="on click trigger closeModal halt default"
+                >
+                    Close
+                </button>
+                <button
+                    type="button"
+                    class="btn-sm"
+                    _="
+                    on click
+                        set form to me.closest('form')
+                        if not #modalForm.checkValidity()
+                            call #modalForm.reportValidity()
+                            halt default
+                        else
+                            set formData to htmx.values(form)
+                            set jsonPayload to JSON.stringify(formData)
+                            fetch /table-data
+                                with
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: jsonPayload
+                                end
+                            then
+                                send userAdded to #table
+                                trigger closeModal
+                            halt default
+                    "
+                    hx-ext="json-enc"
+                    hx-swap="none"
+                >
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+</form>

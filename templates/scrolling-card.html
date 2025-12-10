@@ -1,0 +1,9 @@
+<div role="group" class="card" {% if last %}hx-get="/scrolling" hx-trigger="revealed" hx-swap="afterend"{% endif %}>
+    <figure>
+      <img src="{{ user.image }}">
+    </figure>
+    <article>
+      <div>{{ user.name }}</div>
+      <div>{{ user.email }}</div>
+    </article>
+</div>

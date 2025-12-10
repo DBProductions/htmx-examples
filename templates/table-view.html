@@ -1,0 +1,20 @@
+<!-- Search input -->
+<form role="search">
+    <input type="search"
+        id="searchInput"
+        placeholder="Search for name"
+        hx-get="/table-data"
+        hx-target="#table"
+        hx-trigger="input changed delay:50ms"
+        name="search"
+        aria-label="Search"
+        />
+    <button id="addEntry" hx-get="/table-data-add" hx-target="body" hx-swap="beforeend">
+        Add
+    </button>
+</form>
+<form id="checked-users" hx-ext="json-enc">
+    <table id="table" class="striped" hx-get="/table-data" hx-trigger="load, userAdded, userUpdated, userDeleted, userActivated from:body">
+        {% include 'table.html' %}
+    </table>
+</form>

@@ -1,0 +1,298 @@
+<div id="accountForm" class="form-container">
+    <h1>Create Your Account</h1>
+    <div class="progress-container">
+        <div class="progress-bar">
+            <div class="progress-line"></div>
+            <div class="progress-line-fill" id="progressFill"></div>
+            <div class="progress-step active" id="step1">1</div>
+            <div class="progress-step" id="step2">2</div>
+        </div>
+    </div>
+    <!-- Step 1: Email and Password -->
+    <form id="step1Form" class="step active" novalidate>
+        <fieldset>
+            <label for="emailField" class="required">
+                Email Address
+                <input
+                    type="email"
+                    id="emailField"
+                    name="email"
+                    required
+                    autocomplete="on"
+                />
+            </label>
+            <label for="passwordField" class="required">
+                Password
+                <input
+                    type="password"
+                    id="passwordField"
+                    name="password"
+                    required
+                    autocomplete="on"
+                    minlength="8"
+                    pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}"
+                />
+            </label>
+        </fieldset>
+        <div class="grid">
+            <button type="button" id="nextBtn" class="secondary">
+                Continue
+            </button>
+        </div>
+    </form>
+    <!-- Step 2: Personal Information -->
+    <form id="step2Form" class="step" novalidate>
+        <fieldset>
+            <div class="grid">
+                <label for="firstNameField" class="required">
+                    First Name
+                    <input
+                        type="text"
+                        id="firstNameField"
+                        name="firstName"
+                        required
+                        autocomplete="on"
+                        minlength="2"
+                        pattern="[a-zA-Z]{2,}"
+                    />
+                </label>
+                <label for="lastNameField" class="required">
+                    Last Name
+                    <input
+                        type="text"
+                        id="lastNameField"
+                        name="lastName"
+                        required
+                        autocomplete="on"
+                        minlength="2"
+                        pattern="[a-zA-Z]{2,}"
+                    />
+                </label>
+            </div>
+            <label for="phoneField" class="required">
+                Mobile Phone Number
+                <input
+                    type="tel"
+                    id="phoneField"
+                    name="phone"
+                    required
+                    autocomplete="on"
+                    pattern="[\+]?[1-9][\d]{9,14}"
+                />
+            </label>
+        </fieldset>
+        <div class="grid">
+            <button type="button" id="prevBtn" class="secondary">Back</button>
+            <button type="submit" id="submitBtn">Register</button>
+        </div>
+    </form>
+    <!-- Success Message -->
+    <div id="successMessage" class="step" style="display: none"></div>
+</div>
+
+<script>
+    // Form elements
+    var step1Form = document.querySelector("#step1Form");
+    var step2Form = document.querySelector("#step2Form");
+    var successMessage = document.querySelector("#successMessage");
+    var nextBtn = document.querySelector("#nextBtn");
+    var prevBtn = document.querySelector("#prevBtn");
+    var submitBtn = document.querySelector("#submitBtn");
+    // Progress elements
+    var step1Indicator = document.querySelector("#step1");
+    var step2Indicator = document.querySelector("#step2");
+    var progressFill = document.querySelector("#progressFill");
+
+    var formData = {};
+
+    function showStep(stepNumber) {
+        document.querySelectorAll(".step").forEach((step) => {
+            step.classList.remove("active");
+        });
+
+        if (stepNumber === 1) {
+            step1Form.classList.add("active");
+            step1Indicator.classList.add("active");
+            step1Indicator.classList.remove("completed");
+            step2Indicator.classList.remove("active", "completed");
+            progressFill.style.width = "0%";
+            progressFill.classList.remove("completed");
+        } else if (stepNumber === 2) {
+            step2Form.classList.add("active");
+            step1Indicator.classList.add("completed");
+            step1Indicator.classList.remove("active");
+            step2Indicator.classList.add("active");
+            progressFill.style.width = "100%";
+        } else if (stepNumber === 3) {
+            successMessage.classList.add("active");
+            step1Indicator.classList.add("completed");
+            step1Indicator.classList.remove("active");
+            step2Indicator.classList.add("completed");
+            step2Indicator.classList.remove("active");
+            progressFill.classList.add("completed");
+            progressFill.style.width = "100%";
+        }
+    }
+
+    function showLoading(button, text = "Processing...") {
+        button.disabled = true;
+        button.textContent = text;
+        button.classList.add("loading");
+    }
+
+    function hideLoading(button, originalText) {
+        button.disabled = false;
+        button.textContent = originalText;
+        button.classList.remove("loading");
+    }
+
+    function handleStep1Validation() {
+        if (!step1Form.checkValidity()) {
+            step1Form.reportValidity();
+            return false;
+        }
+        formData.email = document.getElementById("emailField").value;
+        formData.password = document.getElementById("passwordField").value;
+        return true;
+    }
+
+    function handleStep2Validation() {
+        if (!step2Form.checkValidity()) {
+            step2Form.reportValidity();
+            return false;
+        }
+        return true;
+    }
+
+    // Custom validation for password
+    document
+        .getElementById("passwordField")
+        .addEventListener("input", function () {
+            const password = this.value;
+            this.setCustomValidity("");
+            if (password && password.length < 8) {
+                this.setCustomValidity(
+                    "Password must be at least 8 characters long.",
+                );
+            } else if (
+                password &&
+                !/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(password)
+            ) {
+                this.setCustomValidity(
+                    "Password must contain uppercase, lowercase, and number.",
+                );
+            }
+        });
+    // Custom validation for names
+    document
+        .getElementById("firstNameField")
+        .addEventListener("input", function () {
+            const name = this.value;
+            this.setCustomValidity("");
+            if (name && name.length < 2) {
+                this.setCustomValidity(
+                    "Name must be at least 2 characters long",
+                );
+            } else if (name && !/^[a-zA-Z]+$/.test(name)) {
+                this.setCustomValidity("Name can only contain letters");
+            }
+        });
+
+    document
+        .getElementById("lastNameField")
+        .addEventListener("input", function () {
+            const name = this.value;
+            this.setCustomValidity("");
+            if (name && name.length < 2) {
+                this.setCustomValidity(
+                    "Name must be at least 2 characters long",
+                );
+            } else if (name && !/^[a-zA-Z]+$/.test(name)) {
+                this.setCustomValidity("Name can only contain letters");
+            }
+        });
+
+    // Custom validation for phone
+    document
+        .getElementById("phoneField")
+        .addEventListener("input", function () {
+            const phone = this.value;
+            this.setCustomValidity("");
+            if (phone) {
+                // Remove all non-digit characters for validation
+                const phoneDigits = phone.replace(/\D/g, "");
+                if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+                    this.setCustomValidity(
+                        "Please enter a valid phone number (10-15 digits)",
+                    );
+                }
+            }
+        });
+
+    // Event listeners
+    nextBtn.addEventListener("click", () => {
+        if (handleStep1Validation()) {
+            showStep(2);
+        }
+    });
+
+    prevBtn.addEventListener("click", () => {
+        showStep(1);
+    });
+
+    // Handle form submission
+    step2Form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        if (!handleStep2Validation()) {
+            return;
+        }
+
+        // Collect all form data
+        const step1Data = new FormData(step1Form);
+        const step2Data = new FormData(step2Form);
+
+        formData = {
+            email: step1Data.get("email"),
+            password: step1Data.get("password"),
+            firstName: step2Data.get("firstName"),
+            lastName: step2Data.get("lastName"),
+            phone: step2Data.get("phone"),
+        };
+
+        // Show loading state
+        const originalText = submitBtn.textContent;
+        showLoading(submitBtn, "Creating Account...");
+
+        try {
+            // Simulate API call
+            const response = await fetch("/api/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(formData),
+            });
+            document.querySelectorAll(".step").forEach((step) => {
+                step.classList.remove("active");
+            });
+            document.getElementById("successMessage").innerHTML =
+                await response.text();
+            successMessage.style.display = "block";
+            step1Indicator.classList.add("completed");
+            step1Indicator.classList.remove("active");
+            step2Indicator.classList.add("completed");
+            step2Indicator.classList.remove("active");
+            progressFill.classList.add("completed");
+        } catch (error) {
+            console.error("Registration failed:", error);
+            hideLoading(submitBtn, originalText);
+            alert("Registration failed. Please try again.");
+        } finally {
+            hideLoading(submitBtn, originalText);
+        }
+    });
+
+    // Initialize
+    showStep(1);
+</script>

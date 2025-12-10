@@ -1,0 +1,190 @@
+<!-- Table Head -->
+<thead>
+  <tr>
+    <th scope="col"></th>
+    <th
+      scope="col"
+      hx-get="/table-data"
+      hx-target="#table"
+      hx-trigger="click"
+      hx-vals='{"page":{{ page }}, "sort_by":"name", "sort_dir": "{{ sort_dir }}"}'
+      {% if sort_by == "name" %}
+        class="{% if sort_dir == 'asc' %}sorted-asc{% else %}sorted-desc{% endif %} sort"
+      {% else %}
+        class="sort"
+      {% endif %}
+    >
+      Name
+    </th>
+    <th
+      scope="col"
+      hx-get="/table-data"
+      hx-target="#table"
+      hx-trigger="click"
+      hx-vals='{"page":{{ page }}, "sort_by":"email", "sort_dir": "{{ sort_dir }}"}'
+      {% if sort_by == "email" %}
+        class="{% if sort_dir == 'asc' %}sorted-asc{% else %}sorted-desc{% endif %} sort"
+      {% else %}
+        class="sort"
+      {% endif %}
+    >
+      Email
+    </th>
+    <th
+      scope="col"
+      hx-get="/table-data"
+      hx-target="#table"
+      hx-trigger="click"
+      hx-vals='{"page":{{ page }}, "sort_by":"status", "sort_dir": "{{ sort_dir }}"}'
+      {% if sort_by == "status" %}
+        class="{% if sort_dir == 'asc' %}sorted-asc{% else %}sorted-desc{% endif %} sort"
+      {% else %}
+        class="sort"
+      {% endif %}
+    >
+      Status
+    </th>
+    <th scope="col"></th>
+  </tr>
+</thead>
+
+<!-- Table Body -->
+<tbody>
+  {% for user in user_list %}
+    <tr hx-target="this" hx-swap="outerHTML">
+      <td scope="row">
+        <label>
+          <input type="checkbox" name="ids" value="{{ user.id }}" />
+        </label>
+      </td>
+      <td>{{ user.name }}</td>
+      <td>{{ user.email }}</td>
+      <td>{{ user.status }}</td>
+      <td>
+        <button
+            class="btn-sm-warn"
+            hx-delete="/table-data/{{ user.id }}"
+            hx-trigger="confirmed"
+            hx-on:click="
+                Swal.fire({
+                  position: 'top',
+                  icon: 'warning',
+                  text:'Do you want to delete {{ user.name }}?',
+                  showCancelButton: true,
+                  confirmButtonText: 'Delete',
+                  customClass: {
+                    confirmButton: 'btn-sm-warn',
+                    cancelButton: 'btn-sm'
+                  }
+                }).then((r) => {
+                  if(r.isConfirmed) htmx.trigger(this, 'confirmed')
+                });
+                event.preventDefault();
+            "
+            >
+            Delete
+        </button>
+        <button
+          class="btn-sm"
+          hx-get="/table-data/{{ user.id }}/edit"
+          hx-target="body"
+          hx-swap="beforeend"
+        >
+          Edit
+        </button>
+      </td>
+    </tr>
+  {% endfor %}
+
+  {% if user_list|length == 0 %}
+    <tr>
+      <td scope="row" colspan="5" class="emptyState">No user</td>
+    </tr>
+    {% if on_page %}
+      {% for i in range(on_page - 1) %}
+        <tr>
+          <td colspan="5" class="emptyState">&nbsp;<br /></td>
+        </tr>
+      {% endfor %}
+    {% endif %}
+  {% else %}
+    {% if on_page and user_list|length < on_page %}
+      {% for i in range(on_page - (user_list|length)) %}
+        <tr>
+          <td scope="row" colspan="5" class="emptyState">&nbsp;<br /></td>
+        </tr>
+      {% endfor %}
+    {% endif %}
+  {% endif %}
+
+  <!-- Pagination -->
+  <tr>
+    <td scope="row" colspan="2">
+      <button
+        class="btn-sm"
+        hx-put="/activate"
+        hx-ext="json-enc"
+        hx-vals='{"page":{{ page }}}'
+        {% if all_pages == "0" %}disabled{% endif %}
+      >
+        Activate
+      </button>
+      <button
+        class="btn-sm"
+        hx-put="/deactivate"
+        hx-ext="json-enc"
+        hx-vals='{"page":{{ page }}}'
+        {% if all_pages == "0" %}disabled{% endif %}
+      >
+        Deactivate
+      </button>
+    </td>
+    <td colspan="3">
+      <span style="font-size: 18px; color: #0172ad">{{ all_user }} Entries -</span>
+
+      <button
+        class="btn-sm"
+        hx-get="/table-data"
+        hx-target="#table"
+        hx-vals='{"page":1}'
+        {% if page == "1" or all_pages == "0" %}disabled{% endif %}
+      >
+        First
+      </button>
+
+      {% if all_pages %}
+        {% for p in pages %}
+          {% if p %}
+            <button
+              class="btn-sm"
+              hx-get="/table-data"
+              hx-target="#table"
+              hx-vals='{"page":{{ p }}}'
+              {% if page == p|string %}disabled{% endif %}
+            >
+              {% if page == p %}
+                <strong>{{ p }}</strong>
+              {% else %}
+                {{ p }}
+              {% endif %}
+            </button>
+          {% else %}
+            {% if p != all_pages %}
+              <span style="font-size: 30px; color: #0172ad">...</span>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+
+      <button
+        class="btn-sm"
+        hx-get="/table-data"
+        hx-target="#table"
+        hx-vals='{"page":{{ all_pages }}}'
+        {% if page == all_pages|string or all_pages == "0" %}disabled{% endif %}
+      >
+        Last
+      </button>
+    </td>
+  </tr>
+</tbody>
